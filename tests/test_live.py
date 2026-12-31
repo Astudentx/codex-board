@@ -39,6 +39,19 @@ class SyncTest(unittest.TestCase):
         self.assertEqual(live.Sidebar(cfg).lanes[0]['name'],'Renamed')
         cfg['sidebar']['sections']=[]
         self.assertEqual(live.Sidebar(cfg).row('big15',row,{})['lane'],'inbox')
+    def test_primary_root_and_expiring_corrections(self):
+        cfg=config()
+        cfg['local-projects']={'parent':dict(id='parent',rootPaths=['/p','/a']),
+                               'own':dict(id='own',rootPaths=['/a'])}
+        side=live.Sidebar(cfg)
+        self.assertEqual(side.project('本机',row),'own')
+        prior={tid:dict(native=None,fingerprint=side.fingerprint('本机',row))}
+        cfg['local-projects']['parent']['rootPaths']=['/p']
+        updated=live.Sidebar(cfg)
+        self.assertNotEqual(side.fingerprint('本机',row),updated.fingerprint('本机',row))
+        self.assertEqual(updated.row('本机',row,prior)['project'],'a')
+        cfg['local-projects']['second']=dict(id='second',rootPaths=['/a'])
+        self.assertIsNone(live.Sidebar(cfg).project('本机',row))
     def test_network_failure(self):
         binding={'accounts':{h:'A' for h in live.NAMES},'exceptions':{}}
         original={'account':'A','time':20,'rows':[row]}

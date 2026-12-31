@@ -187,6 +187,7 @@ class Sidebar:
         self.lanes.extend([dict(id='pinned',name='已置顶',tone='doing'),dict(id='inbox',name='待整理',tone='inbox')])
         self.projects={}
         self.roots=collections.defaultdict(set)
+        self.primary=collections.defaultdict(set)
         for p in config.get('local-projects',{}).values():
             self.add('本机',p['id'],p.get('name'),p['rootPaths'])
         for p in config.get('remote-projects',[]):
@@ -194,6 +195,7 @@ class Sidebar:
         self.unassigned=set(config.get('projectless-thread-ids',[]))
     def add(self,h,pid,label,roots):
         self.projects[h,pid]=clean(label or (basename(h,roots[0]) if roots else ''),100) or '其他项目'
+        if roots:self.primary[h,path_key(h,roots[0])].add(pid)
         for path in roots:self.roots[h,path_key(h,path)].add(pid)
     def project(self,h,t):
         k=t['id']
@@ -202,14 +204,19 @@ class Sidebar:
         if k in self.unassigned:return None
         if (h=='本机' and ref.get('projectKind')=='local') or (h=='big15' and ref.get('hostId')==HOST):
             return ref.get('projectId')
-        candidates=self.roots.get((h,path_key(h,t['cwd'])),())
+        root=(h,path_key(h,t['cwd']))
+        primary=self.primary.get(root,())
+        if len(primary)==1:return next(iter(primary))
+        candidates=self.roots.get(root,())
         return next(iter(candidates)) if len(candidates)==1 else None
     def row(self,h,t,exceptions):
         k=t['id']
         if not ID.fullmatch(k):raise ValueError('thread ID')
         pid=self.project(h,t)
         conflict=exceptions.get(k)
-        if conflict and conflict['fingerprint']==self.fingerprint(h,t):pid=conflict['native']
+        if conflict and conflict['fingerprint']==self.fingerprint(h,t):
+            native=conflict['native']
+            if native is None or (h,native) in self.projects:pid=native
         base=self.byProject.get(pid,'inbox')
         desktop=self.direct.get(k) or base
         migrated=('local' if h=='本机' else HOST) in self.migrated
@@ -224,6 +231,9 @@ class Sidebar:
         k=t['id']
         raw=[h,t['cwd'],t['pid'],self.project(h,t),self.config.get('thread-project-assignments',{}).get(k),
              self.config.get('thread-project-membership-host-ids',{}).get(k),k in self.unassigned]
+        # Discard a cached correction when its project roots or desktop mapping change.
+        root=(h,path_key(h,t['cwd']))
+        raw.extend([sorted(self.roots.get(root,())),sorted(self.primary.get(root,()))])
         return digest(json.dumps(raw,sort_keys=True))
 
 
