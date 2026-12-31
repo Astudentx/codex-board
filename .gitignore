@@ -34,3 +34,9 @@ dist/
 *.sqlite*
 *.png
 .DS_Store
+
+# Public documentation assets only
+!docs/images/board-light.png
+!docs/images/board-dark.png
+!docs/images/download-macos.svg
+!docs/images/download-windows.svg
