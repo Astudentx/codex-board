@@ -1,0 +1,38 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="referrer" content="no-referrer">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src data:; base-uri 'none'; object-src 'none'; form-action 'none'; connect-src 'none'">
+<title>任务看板 · Codex</title>
+<style>
+/*__CSS__*/
+</style>
+</head>
+<body>
+<header>
+  <div class="headline">
+    <div class="brand"><svg width="30" height="30" viewBox="0 0 30 30" fill="none" aria-hidden="true"><rect width="30" height="30" rx="9" fill="currentColor"/><path d="M8.5 9v12M15 9v7M21.5 9v10" stroke="var(--panel)" stroke-width="3.6" stroke-linecap="round"/></svg><h1>任务看板</h1><span>Codex</span></div>
+    <button class="stamp" id="snapshot" title="查看同步状态和更新方式"></button>
+  </div>
+  <div class="tabs"><nav id="filters" aria-label="对话筛选"></nav><div class="modes segment" id="modes" aria-label="切换视图"></div></div>
+</header>
+<main>
+  <div class="toolbar">
+    <label class="search"><span class="i" data-icon="search"></span><input type="search" id="q" aria-label="搜索对话或项目" placeholder="搜索对话或项目" autocomplete="off" maxlength="120"><kbd>/</kbd></label>
+    <div class="hosts segment" id="hosts" aria-label="设备筛选"></div>
+    <div class="selectbox" id="projectbox"><span class="i" data-icon="folder"></span><span class="selectlabel" id="projectname">全部项目</span><span class="i" data-icon="chev"></span><select id="project" aria-label="按项目筛选"></select></div>
+    <button class="sort" id="sort"></button>
+  </div>
+  <div id="laneTabs" aria-label="选择看板分组"></div>
+  <section id="view" aria-label="我的对话"></section>
+</main>
+<dialog id="sheet" aria-labelledby="dtitle"></dialog>
+<div id="toast" role="status"></div>
+<script id="seed" type="application/json">__SNAPSHOT__</script>
+<script>
+/*__JS__*/
+</script>
+</body>
+</html>

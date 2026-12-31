@@ -1,0 +1,40 @@
+name: Desktop compatibility
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  compatibility:
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 10
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [windows-latest, macos-latest]
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Installer entry point (Windows)
+        if: runner.os == 'Windows'
+        shell: cmd
+        run: call install-windows.cmd --help
+      - name: Installer entry point (macOS)
+        if: runner.os == 'macOS'
+        run: ./install-macos.command --help
+      - name: Synthetic data, native pipes and UI
+        run: |
+          python -I -B -X utf8 -m unittest discover -v tests
+          node tests/ui.cjs
+      - name: Install official CLI in the disposable runner
+        run: npm install --global @openai/codex@0.180.0 --no-audit --no-fund --ignore-scripts
+      - name: Clean install and upgrade without a login
+        run: python -I -B -X utf8 tests/smoke_install.py

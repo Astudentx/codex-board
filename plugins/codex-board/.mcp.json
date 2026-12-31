@@ -1,0 +1,10 @@
+{
+ "mcpServers":{
+  "codex-board":{
+   "command":"python3",
+   "args":["-I","-B","app.py"],
+   "cwd":".",
+   "tool_timeout_sec":22
+  }
+ }
+}
